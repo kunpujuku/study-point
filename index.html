@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>勉強ポイントバトル 🎯</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "メイリオ", sans-serif; padding:20px; max-width:700px; margin:auto; background:#fdfdfd; }
+    h1 { text-align:center; }
+    button { padding:10px 16px; margin:6px; cursor:pointer; }
+    input { padding:4px; margin:4px; }
+    .big { font-size:2.5rem; margin:12px 0; text-align:center; }
+    .controls { text-align:center; margin-top:16px; }
+    .share-section { text-align:center; margin-top:20px; }
+    textarea { width:100%; height:60px; }
+    ul { padding-left:20px; }
+  </style>
+</head>
+<body>
+  <h1>🎯 勉強ポイントバトル</h1>
+
+  <label>ユーザー名:
+    <input id="userName" placeholder="例: たろう" />
+  </label><br>
+
+  <label>今日の目標ポイント:
+    <input id="goalPoint" type="number" placeholder="例: 100" style="width:80px"/>
+  </label><br>
+
+  <div class="big" id="pointsDisplay">0</div>
+  <div style="text-align:center;">ポイント達成状況: <span id="status">まだまだ！</span></div>
+
+  <div class="controls">
+    <button id="addPointBtn">勉強1ポイント追加 ✅</button>
+    <button id="resetBtn">リセット 🔄</button>
+  </div>
+
+  <div class="share-section">
+    <h3>今日のポイントをXでシェア 🎉</h3>
+    <textarea id="shareText"></textarea><br>
+    <button id="shareBtn">Xでシェア</button>
+  </div>
+
+  <div>
+    <h3>自分のポイント履歴</h3>
+    <ul id="history"></ul>
+  </div>
+
+  <script>
+    let points = 0;
+    let history = [];
+
+    const userNameInput = document.getElementById('userName');
+    const goalPointInput = document.getElementById('goalPoint');
+    const pointsDisplay = document.getElementById('pointsDisplay');
+    const statusSpan = document.getElementById('status');
+    const historyList = document.getElementById('history');
+    const shareText = document.getElementById('shareText');
+
+    function updateDisplay(){
+      pointsDisplay.textContent = points;
+      const goal = parseInt(goalPointInput.value)||100;
+      if(points>=goal){
+        statusSpan.textContent = "目標達成！🎉";
+      } else {
+        statusSpan.textContent = `あと ${goal - points} ポイント`;
+      }
+    }
+
+    function addPoint(){
+      points++;
+      const now = new Date().toLocaleTimeString();
+      history.push({points, time: now});
+      renderHistory();
+      updateShareText();
+      updateDisplay();
+    }
+
+    function resetPoints(){
+      points = 0;
+      history = [];
+      renderHistory();
+      updateShareText();
+      updateDisplay();
+    }
+
+    function renderHistory(){
+      historyList.innerHTML = "";
+      history.forEach(h=>{
+        const li = document.createElement('li');
+        li.textContent = `${h.time} にポイント追加 → 合計 ${h.points}`;
+        historyList.appendChild(li);
+      });
+    }
+
+    function updateShareText(){
+      const user = userNameInput.value||"受験生";
+      shareText.value = `${user}は今日${points}ポイント達成！ #勉強垢 #ポイントバトル`;
+    }
+
+    document.getElementById('addPointBtn').onclick = addPoint;
+    document.getElementById('resetBtn').onclick = resetPoints;
+    document.getElementById('shareBtn').onclick = ()=>{
+      const text = shareText.value;
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url,'_blank');
+    }
+
+    resetPoints();
+  </script>
+</body>
+</html>
